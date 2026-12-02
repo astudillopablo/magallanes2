@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#1B365D" />
+  <title>Catastro de Conectividad — Región de Magallanes</title>
+  <style>
+    :root {
+      --navy: #1B365D;
+      --navy-dark: #122642;
+      --steel: #2E5984;
+      --accent: #0EA5E9;
+      --accent-dark: #0284C7;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #CBD5E1;
+      --ice: #EFF6FF;
+      --green: #15803D;
+      --green-bg: #DCFCE7;
+      --amber: #B45309;
+      --amber-bg: #FEF3C7;
+      --red: #B91C1C;
+      --red-bg: #FEE2E2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 60%, var(--steel) 100%);
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    }
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.8rem; color: #CBD5E1; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.online { background: #4ADE80; box-shadow: 0 0 6px #4ADE80; }
+    .dot.offline { background: #F87171; box-shadow: 0 0 6px #F87171; }
+    .dot.warn { background: #FBBF24; }
+
+    .btn-icon {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-icon:hover { background: rgba(255,255,255,0.26); }
+
+    /* Container & Tabs */
+    .container { max-width: 920px; margin: 18px auto; padding: 0 14px; }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #E2E8F0;
+      padding: 5px;
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--navy);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .badge-count {
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .badge-count.pending { background: var(--amber); }
+
+    /* Alerts & Banners */
+    .banner {
+      padding: 12px 15px;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid transparent;
+    }
+    .banner.info { background: var(--ice); border-color: #BFDBFE; color: #1E3A8A; }
+    .banner.warn { background: var(--amber-bg); border-color: #FDE68A; color: #92400E; }
+    .banner.success { background: var(--green-bg); border-color: #BBF7D0; color: #166534; }
+    .banner.error { background: var(--red-bg); border-color: #FECACA; color: #991B1B; }
+
+    /* Progress bar */
+    .progress-wrap {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .progress-track {
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--steel), var(--accent));
+      transition: width 0.3s ease;
+    }
+    .step-dots {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      gap: 4px;
+    }
+    .step-dot {
+      flex: 1;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 2px;
+      border-radius: 6px;
+    }
+    .step-dot.active { color: var(--navy); font-weight: 700; background: var(--ice); }
+    .step-dot.done { color: var(--green); font-weight: 600; }
+
+    /* Card & Form Elements */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .step-pane { display: none; }
+    .step-pane.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .sec-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .sec-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .field { margin-bottom: 18px; }
+    .field label.q-label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .req { color: var(--red); margin-left: 3px; }
+    .help { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; display: block; }
+
+    input[type="text"], input[type="number"], input[type="url"], select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #fff;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+
+    /* Radio & Checkbox Cards */
+    .option-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 600px) {
+      .option-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    }
+    .opt-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #fff;
+      font-size: 0.88rem;
+    }
+    .opt-card:hover { border-color: var(--steel); background: #F8FAFC; }
+    .opt-card input { margin-top: 3px; accent-color: var(--navy); width: 16px; height: 16px; flex-shrink: 0; }
+    .opt-card.selected { border-color: var(--navy); background: var(--ice); font-weight: 600; }
+
+    /* Operator Matrix */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .matrix-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .op-box {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #F8FAFC;
+    }
+    .op-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--navy);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* GPS Box */
+    .gps-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .gps-row input { flex: 1; min-width: 190px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-dark); }
+    .btn-accent { background: var(--accent-dark); color: #fff; }
+    .btn-accent:hover { background: #0369A1; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-success:hover { background: #166534; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-outline:hover { border-color: var(--navy); background: var(--ice); }
+    .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid #FECACA; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { padding: 7px 12px; font-size: 0.8rem; }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid #E2E8F0;
+    }
+
+    /* Speedtest Widget */
+    .speed-panel {
+      background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      margin: 14px 0 18px;
+    }
+    .speed-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .speed-badge {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.2);
+      color: #7DD3FC;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      font-weight: 600;
+    }
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 8px 0 14px;
+    }
+    .gauge-svg { width: 220px; height: 125px; overflow: visible; }
+    .gauge-val { font-size: 2.1rem; font-weight: 800; margin-top: -28px; color: #fff; }
+    .gauge-unit { font-size: 0.8rem; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.08em; }
+    .speed-status { font-size: 0.84rem; color: #38BDF8; margin-top: 8px; text-align: center; min-height: 22px; }
+
+    .metrics-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .metric-box {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .metric-box .m-lbl { font-size: 0.7rem; color: #94A3B8; text-transform: uppercase; }
+    .metric-box .m-val { font-size: 1.2rem; font-weight: 700; color: #fff; margin-top: 2px; }
+    .metric-box .m-sub { font-size: 0.7rem; color: #CBD5E1; }
+
+    .speed-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: #CBD5E1;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .tests-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .test-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+    }
+
+    /* Dashboard & Table */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--steel);
+    }
+    .kpi-card.crit { border-left-color: var(--red); }
+    .kpi-card.ok { border-left-color: var(--green); }
+    .kpi-card.warn { border-left-color: var(--amber); }
+    .kpi-lbl { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.55rem; font-weight: 800; color: var(--navy); margin-top: 4px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 10px 9px; text-align: left; border-bottom: 1px solid #E2E8F0; }
+    th { background: #F8FAFC; color: var(--navy); font-weight: 700; white-space: nowrap; }
+    .tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tag.high { background: var(--red-bg); color: var(--red); }
+    .tag.med { background: var(--amber-bg); color: var(--amber); }
+    .tag.low { background: var(--green-bg); color: var(--green); }
+    .tag.sync { background: var(--green-bg); color: var(--green); }
+    .tag.pend { background: var(--amber-bg); color: var(--amber); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 560px;
+      width: 100%;
+      padding: 22px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.25);
+    }
+    .modal h3 { color: var(--navy); margin-bottom: 8px; }
+    .modal p { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+
+    .hidden { display: none !important; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+    .summary-preview {
+      background: #F8FAFC;
+      border: 1.5px dashed var(--steel);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy-dark);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      z-index: 400;
+      display: none;
+      max-width: 90vw;
+    }
+    .toast.show { display: block; animation: fadeIn 0.2s ease; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>Catastro de Conectividad — Magallanes</h1>
+      <p>Levantamiento de terreno + Medición Real M-Lab NDT7</p>
+    </div>
+    <div class="header-actions">
+      <span id="netStatusPill" class="pill"><span class="dot online"></span> En línea</span>
+      <span id="dbStatusPill" class="pill"><span class="dot warn"></span> Solo local</span>
+      <button class="btn-icon" onclick="openConfigModal()">⚙️ Conexión BD</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Navigation Tabs -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" id="tabFormBtn" onclick="switchView('form')">
+      📋 Nueva Encuesta
+    </button>
+    <button class="tab-btn" id="tabDataBtn" onclick="switchView('data')">
+      📊 Registros y Envío <span id="badgeTotal" class="badge-count">0</span>
+    </button>
+  </div>
+
+  <!-- Pending Sync Alert -->
+  <div id="pendingBanner" class="banner warn hidden">
+    <div>
+      <strong>Tienes encuestas guardadas en el dispositivo pendientes de enviar a Google Sheets.</strong>
+      <div id="pendingText" style="font-size:0.8rem;margin-top:2px;"></div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="syncAllPending()">🔄 Sincronizar ahora</button>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW 1: SURVEY WIZARD                                                  -->
+  <!-- ====================================================================== -->
+  <section id="viewForm">
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span id="stepLabel">Paso 1 de 7 — Identificación y Contacto</span>
+        <span id="stepPct">14%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill" style="width:14%"></div>
+      </div>
+      <div class="step-dots" id="stepDots"></div>
+    </div>
+
+    <form id="catastroForm" onsubmit="return false;">
+      <!-- STEP 1 -->
+      <div class="card step-pane active" data-step="1">
+        <h2 class="sec-title">1. Identificación de la Localidad y Contacto</h2>
+        <p class="sec-desc">No se requieren conocimientos técnicos. Si no tiene un dato exacto, indique un estimado o "No sabe".</p>
+
+        <div class="field">
+          <label class="q-label" for="comuna">1.1 Comuna <span class="req">*</span></label>
+          <select id="comuna" required>
+            <option value="">-- Seleccione una comuna --</option>
+            <option>Punta Arenas</option>
+            <option>Puerto Natales</option>
+            <option>Porvenir</option>
+            <option>Cabo de Hornos</option>
+            <option>Laguna Blanca</option>
+            <option>Río Verde</option>
+            <option>San Gregorio</option>
+            <option>Primavera</option>
+            <option>Timaukel</option>
+            <option>Torres del Paine</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="q-label" for="localidad">1.2 Nombre de la localidad, villa o sector <span class="req">*</span></label>
+          <span class="help">Nombre oficial o más conocido por los vecinos (ej. Villa Tehuelches, Puerto Edén, Cameron).</span>
+          <input type="text" id="localidad" placeholder="Ej. Villa Tehuelches" required />
+        </div>
+
+        <div class="field">
+          <label class="q-label" for="coordenadas">1.3 Ubicación GPS o enlace de Google Maps</label>
+          <span class="help">Si está en terreno, presione el botón para capturar las coordenadas exactas automáticamente.</span>
+          <div class="gps-row">
+            <input type="text" id="coordenadas" placeholder="-52.4220, -71.4085" />
+            <button type="button" class="btn btn-accent" id="btnGps" onclick="capturarGPS()">📍 Capturar GPS</button>
+          </div>
+          <div id="gpsInfo" class="help" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="field">
+          <label class="q-label" for="contactoNombre">1.4 Nombre y cargo de quien responde <span class="req">*</span></label>
+          <input type="text" id="contactoNombre" placeholder="Ej. María Pérez, Encargada SECPLA" required />
+        </div>
+
+        <div class="field">
+          <label class="q-label" for="contactoFono">1.5 Teléfono o WhatsApp de contacto <span class="req">*</span></label>
+          <input type="text" id="contactoFono" placeholder="+56 9 1234 5678" required />
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="card step-pane" data-step="2">
+        <h2 class="sec-title">2. Población y Puntos de Interés</h2>
+        <p class="sec-desc">Permite dimensionar el tamaño de la red y evaluar demanda de recintos públicos.</p>
+
+        <div class="field">
+          <label class="q-label">2.1 Cantidad aproximada de viviendas habitadas todo el año <span class="req">*</span></label>
+          <div class="option-grid cols-2" data-radio="viviendas">
+            <label class="opt-card"><input type="radio" name="viviendas" value="Menos de 15"> Menos de 15</label>
+            <label class="opt-card"><input type="radio" name="viviendas" value="Entre 15 y 50"> Entre 15 y 50</label>
+            <label class="opt-card"><input type="radio" name="viviendas" value="Entre 51 y 150"> Entre 51 y 150</label>
+            <label class="opt-card"><input type="radio" name="viviendas" value="Más de 150"> Más de 150</label>
+            <label class="opt-card"><input type="radio" name="viviendas" value="No sabe"> No sabe</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">2.2 ¿Cómo están distribuidas las casas en la localidad? <span class="req">*</span></label>
+          <div class="option-grid" data-radio="distribucion">
+            <label class="opt-card"><input type="radio" name="distribucion" value="Agrupadas en calles o manzanas (tipo pueblo o villa)"> Agrupadas en calles o manzanas (tipo pueblo o villa)</label>
+            <label class="opt-card"><input type="radio" name="distribucion" value="En fila a lo largo de un camino o ruta principal"> En fila a lo largo de un camino o ruta principal</label>
+            <label class="opt-card"><input type="radio" name="distribucion" value="Muy dispersas (parcelas, estancias o distancias mayores a 200 m entre casas)"> Muy dispersas (parcelas, estancias o distancias mayores a 200 m entre casas)</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">2.3 ¿Recibe población flotante importante (turistas, estancias, pesca)? <span class="req">*</span></label>
+          <div class="option-grid cols-2" data-radio="flotante">
+            <label class="opt-card"><input type="radio" name="flotante" value="Sí, principalmente en verano"> Sí, principalmente en verano</label>
+            <label class="opt-card"><input type="radio" name="flotante" value="Sí, todo el año"> Sí, todo el año</label>
+            <label class="opt-card"><input type="radio" name="flotante" value="No, la población es estable"> No, la población es estable</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">2.4 ¿Qué instituciones o recintos públicos existen en la localidad? <span class="req">*</span></label>
+          <span class="help">Puede marcar todas las opciones que correspondan.</span>
+          <div class="option-grid cols-2">
+            <label class="opt-card"><input type="checkbox" name="recintos" value="Escuela o jardín infantil"> Escuela o jardín infantil</label>
+            <label class="opt-card"><input type="checkbox" name="recintos" value="Posta rural, CESFAM o estación médico-rural"> Posta rural / CESFAM</label>
+            <label class="opt-card"><input type="checkbox" name="recintos" value="Oficina municipal o delegación"> Oficina municipal o delegación</label>
+            <label class="opt-card"><input type="checkbox" name="recintos" value="Carabineros / Bomberos / Capitanía de Puerto"> Carabineros / Bomberos / Capitanía</label>
+            <label class="opt-card"><input type="checkbox" name="recintos" value="Sede vecinal o gimnasio comunitario"> Sede vecinal o gimnasio</label>
+            <label class="opt-card"><input type="checkbox" name="recintos" value="Comercio local, hostales o emprendimientos turísticos"> Comercio / hostales / turismo</label>
+            <label class="opt-card"><input type="checkbox" name="recintos" value="Ninguno de los anteriores"> Ninguno de los anteriores</label>
+          </div>
+          <input type="text" id="recintosOtro" placeholder="Otro recinto (opcional)" style="margin-top:8px;" />
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="card step-pane" data-step="3">
+        <h2 class="sec-title">3. Conectividad Actual (Señal Celular e Internet)</h2>
+        <p class="sec-desc">Evalúe la cobertura móvil habitual en el exterior (en la calle) y los servicios existentes.</p>
+
+        <div class="field">
+          <label class="q-label">3.1 Señal de telefonía móvil en el centro de la localidad <span class="req">*</span></label>
+          <div class="matrix-grid">
+            <div class="op-box">
+              <div class="op-name">Entel</div>
+              <select id="op_entel" required>
+                <option value="">-- Seleccionar --</option>
+                <option>Buena señal (voz y datos)</option>
+                <option>Solo voz / señal muy débil</option>
+                <option>Sin señal</option>
+                <option>No sabe</option>
+              </select>
+            </div>
+            <div class="op-box">
+              <div class="op-name">Movistar</div>
+              <select id="op_movistar" required>
+                <option value="">-- Seleccionar --</option>
+                <option>Buena señal (voz y datos)</option>
+                <option>Solo voz / señal muy débil</option>
+                <option>Sin señal</option>
+                <option>No sabe</option>
+              </select>
+            </div>
+            <div class="op-box">
+              <div class="op-name">Claro</div>
+              <select id="op_claro" required>
+                <option value="">-- Seleccionar --</option>
+                <option>Buena señal (voz y datos)</option>
+                <option>Solo voz / señal muy débil</option>
+                <option>Sin señal</option>
+                <option>No sabe</option>
+              </select>
+            </div>
+            <div class="op-box">
+              <div class="op-name">WOM</div>
+              <select id="op_wom" required>
+                <option value="">-- Seleccionar --</option>
+                <option>Buena señal (voz y datos)</option>
+                <option>Solo voz / señal muy débil</option>
+                <option>Sin señal</option>
+                <option>No sabe</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">3.2 ¿Existe algún servicio de internet domiciliario actualmente? <span class="req">*</span></label>
+          <div class="option-grid">
+            <label class="opt-card"><input type="checkbox" name="internetActual" value="Internet por cable o fibra óptica llegando a las casas"> Internet por cable o fibra óptica llegando a las casas</label>
+            <label class="opt-card"><input type="checkbox" name="internetActual" value="Internet inalámbrico mediante antenas pequeñas en los techos (proveedores locales)"> Internet inalámbrico mediante antenas en techos (proveedores locales)</label>
+            <label class="opt-card"><input type="checkbox" name="internetActual" value="Internet satelital (ej. Starlink, HughesNet u otro)"> Internet satelital (ej. Starlink, HughesNet u otro)</label>
+            <label class="opt-card"><input type="checkbox" name="internetActual" value="Solo se conectan compartiendo datos desde el celular"> Solo se conectan compartiendo datos desde el celular</label>
+            <label class="opt-card"><input type="checkbox" name="internetActual" value="No existe ningún servicio de internet"> No existe ningún servicio de internet</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">3.3 ¿Existe algún punto de Wi-Fi público o gratuito (plaza, sede, escuela)? <span class="req">*</span></label>
+          <div class="option-grid cols-2">
+            <label class="opt-card"><input type="radio" name="wifiPublico" value="Sí y funciona bien"> Sí y funciona bien</label>
+            <label class="opt-card"><input type="radio" name="wifiPublico" value="Sí, pero falla o está inactivo"> Sí, pero falla o está inactivo</label>
+            <label class="opt-card"><input type="radio" name="wifiPublico" value="No existe"> No existe</label>
+            <label class="opt-card"><input type="radio" name="wifiPublico" value="No sabe"> No sabe</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">3.4 Principal problema actual reportado por los vecinos <span class="req">*</span></label>
+          <div class="option-grid">
+            <label class="opt-card"><input type="radio" name="problema" value="No hay cobertura en absoluto"> No hay cobertura en absoluto</label>
+            <label class="opt-card"><input type="radio" name="problema" value="Hay señal, pero es demasiado lenta o se corta"> Hay señal, pero es demasiado lenta o se corta</label>
+            <label class="opt-card"><input type="radio" name="problema" value="El servicio disponible es demasiado caro"> El servicio disponible es demasiado caro</label>
+            <label class="opt-card"><input type="radio" name="problema" value="Funciona bien en el centro, pero no en los alrededores"> Funciona bien en el centro, pero no en los alrededores</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4: REAL M-LAB NDT7 SPEEDTEST -->
+      <div class="card step-pane" data-step="4">
+        <h2 class="sec-title">4. Medición Real de Velocidad de Internet</h2>
+        <p class="sec-desc">Ejecuta una prueba real y gratuita contra servidores abiertos de <strong>Measurement Lab (M-Lab NDT7)</strong> — la misma infraestructura del test de Google — y guarda automáticamente los resultados en la base de datos.</p>
+
+        <div class="field">
+          <label class="q-label">4.1 ¿Desde qué tipo de conexión realizará esta prueba?</label>
+          <span class="help">Consejo: Para medir telefonía celular, desconecte el Wi-Fi antes de iniciar. Puede realizar varias mediciones distintas para la misma localidad.</span>
+          <select id="redPrueba">
+            <option value="">-- Seleccione la conexión a medir --</option>
+            <option>Datos móviles del celular — Entel</option>
+            <option>Datos móviles del celular — Movistar</option>
+            <option>Datos móviles del celular — Claro</option>
+            <option>Datos móviles del celular — WOM</option>
+            <option>Wi-Fi de recinto público / municipal / escuela / posta</option>
+            <option>Wi-Fi domiciliario (fibra, inalámbrico local o Starlink)</option>
+          </select>
+        </div>
+
+        <div class="speed-panel">
+          <div class="speed-top">
+            <div>
+              <strong style="font-size:0.95rem;">Medidor Integrado M-Lab NDT7</strong>
+              <div style="font-size:0.75rem;color:#94A3B8;">Tráfico real TCP/WebSocket (100% gratuito y sin publicidad)</div>
+            </div>
+            <span class="speed-badge" id="engineBadge">Listo para medir</span>
+          </div>
+
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 220 120">
+              <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="14" stroke-linecap="round"/>
+              <path id="gaugeArc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#38BDF8" stroke-width="14" stroke-linecap="round"
+                    stroke-dasharray="283" stroke-dashoffset="283" style="transition: stroke-dashoffset 0.18s ease, stroke 0.25s ease;"/>
+            </svg>
+            <div class="gauge-val" id="gaugeVal">0.0</div>
+            <div class="gauge-unit" id="gaugeUnit">Mbps</div>
+            <div class="speed-status" id="speedStatus">Seleccione el tipo de conexión y presione Iniciar Test</div>
+          </div>
+
+          <div class="metrics-3">
+            <div class="metric-box">
+              <div class="m-lbl">Descarga</div>
+              <div class="m-val" id="mDown">--</div>
+              <div class="m-sub">Mbps</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-lbl">Subida</div>
+              <div class="m-val" id="mUp">--</div>
+              <div class="m-sub">Mbps</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-lbl">Latencia (Ping)</div>
+              <div class="m-val" id="mPing">--</div>
+              <div class="m-sub">ms</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0;">
+            <button type="button" class="btn btn-accent" id="btnStartSpeed" onclick="runRealSpeedtest()">
+              🚀 Iniciar Test de Velocidad Real (~20s)
+            </button>
+            <button type="button" class="btn btn-danger hidden" id="btnStopSpeed" onclick="abortSpeedtest()">
+              ⏹ Detener
+            </button>
+          </div>
+
+          <div style="font-size:0.74rem;color:#94A3B8;text-align:center;margin-bottom:10px;">
+            <label style="cursor:pointer;">
+              <input type="checkbox" id="mlabConsent" checked style="vertical-align:middle;margin-right:4px;">
+              Acepto ejecutar la medición contra la red abierta de investigación M-Lab (registra IP y métricas de red).
+            </label>
+          </div>
+
+          <div class="speed-meta">
+            <span><strong>Servidor:</strong> <span id="metaServer">Automático (más cercano)</span></span>
+            <span><strong>ISP detectado:</strong> <span id="metaIsp">Se detecta al medir</span></span>
+          </div>
+        </div>
+
+        <!-- Registered Measurements List for Current Locality -->
+        <div id="testsContainer" class="hidden" style="margin-bottom:16px;">
+          <label class="q-label">Mediciones registradas para esta localidad (se guardarán en la pestaña Mediciones_Speedtest):</label>
+          <div id="testsList" class="tests-list"></div>
+        </div>
+
+        <!-- Editable / Fallback Manual Fields -->
+        <details id="manualSpeedBox" style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px;">
+          <summary style="cursor:pointer;font-weight:600;font-size:0.86rem;color:var(--navy);">
+            Ingreso manual / valores finales que se enviarán al diagnóstico (Opcional)
+          </summary>
+          <p class="help" style="margin-top:8px;">Al completar el test automático, estos campos se llenan solos. También puede ingresarlos manualmente si realizó la prueba en otra app o si está sin señal ahora.</p>
+          <div class="grid-3" style="margin-top:8px;">
+            <div>
+              <label class="help" for="speedDown">4.2 Descarga (Mbps)</label>
+              <input type="number" step="0.1" min="0" id="speedDown" placeholder="Ej. 18.5" />
+            </div>
+            <div>
+              <label class="help" for="speedUp">4.3 Subida (Mbps)</label>
+              <input type="number" step="0.1" min="0" id="speedUp" placeholder="Ej. 4.2" />
+            </div>
+            <div>
+              <label class="help" for="speedPing">4.4 Latencia / Ping (ms)</label>
+              <input type="number" step="1" min="0" id="speedPing" placeholder="Ej. 62" />
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- STEP 5: ENERGÍA Y POSTACIÓN (CONDICIONAL) -->
+      <div class="card step-pane" data-step="5">
+        <h2 class="sec-title">5. Energía Eléctrica y Postación</h2>
+        <p class="sec-desc">Define requisitos de respaldo energético (baterías/solar) y factibilidad de tendido aéreo de fibra.</p>
+
+        <div class="field">
+          <label class="q-label">5.1 ¿Cómo se abastece de electricidad la localidad? <span class="req">*</span></label>
+          <div class="option-grid">
+            <label class="opt-card"><input type="radio" name="electricidad" value="Red eléctrica pública continua (24 horas, todos los días)" onchange="toggleHorarioElec()"> Red eléctrica pública continua (24 horas, todos los días)</label>
+            <label class="opt-card"><input type="radio" name="electricidad" value="Generador comunitario con horario limitado" onchange="toggleHorarioElec()"> Generador comunitario con horario limitado</label>
+            <label class="opt-card"><input type="radio" name="electricidad" value="Cada casa o recinto tiene su propio generador, paneles solares o sistema eólico" onchange="toggleHorarioElec()"> Cada casa o recinto tiene su propio generador, paneles solares o sistema eólico</label>
+            <label class="opt-card"><input type="radio" name="electricidad" value="Sin suministro eléctrico" onchange="toggleHorarioElec()"> Sin suministro eléctrico</label>
+          </div>
+          <div id="horarioElecWrap" class="hidden" style="margin-top:8px;">
+            <input type="text" id="horarioElec" placeholder="Especifique horario aproximado de funcionamiento (ej. 08:00 a 23:00)" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">5.2 ¿Existen postes de alumbrado público o tendido eléctrico en las calles? <span class="req">*</span></label>
+          <div class="option-grid">
+            <label class="opt-card"><input type="radio" name="postes" value="Sí, en casi toda la localidad" onchange="togglePostesDetalle()"> Sí, en casi toda la localidad</label>
+            <label class="opt-card"><input type="radio" name="postes" value="Solo en una parte o calle principal" onchange="togglePostesDetalle()"> Solo en una parte o calle principal</label>
+            <label class="opt-card"><input type="radio" name="postes" value="No existen postes (o el cableado es subterráneo)" onchange="togglePostesDetalle()"> No existen postes (o el cableado es subterráneo)</label>
+          </div>
+        </div>
+
+        <div id="postesDetalleWrap" class="hidden" style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:14px;">
+          <div class="field">
+            <label class="q-label">5.3 ¿En qué estado general se ven los postes?</label>
+            <div class="option-grid cols-2">
+              <label class="opt-card"><input type="radio" name="estadoPostes" value="Buenos y firmes"> Buenos y firmes</label>
+              <label class="opt-card"><input type="radio" name="estadoPostes" value="Estado regular (algunos antiguos o cargados)"> Estado regular</label>
+              <label class="opt-card"><input type="radio" name="estadoPostes" value="Antiguos, inclinados o muy sobrecargados de cables"> Antiguos, inclinados o sobrecargados</label>
+              <label class="opt-card"><input type="radio" name="estadoPostes" value="No sabe"> No sabe</label>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <label class="q-label">5.4 ¿De qué material son mayoritariamente los postes?</label>
+            <div class="option-grid cols-2">
+              <label class="opt-card"><input type="radio" name="materialPostes" value="Hormigón (cemento)"> Hormigón (cemento)</label>
+              <label class="opt-card"><input type="radio" name="materialPostes" value="Madera"> Madera</label>
+              <label class="opt-card"><input type="radio" name="materialPostes" value="Metálicos"> Metálicos</label>
+              <label class="opt-card"><input type="radio" name="materialPostes" value="Mixto / No sabe"> Mixto / No sabe</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 6: TORRES Y TERRENOS -->
+      <div class="card step-pane" data-step="6">
+        <h2 class="sec-title">6. Torres Visibles e Infraestructura Municipal</h2>
+        <p class="sec-desc">Identificación de infraestructura reutilizable y sitios municipales para emplazar nodos o antenas.</p>
+
+        <div class="field">
+          <label class="q-label">6.1 ¿Se divisa alguna torre alta de telecomunicaciones (celular o radio) en la localidad o cerros cercanos? <span class="req">*</span></label>
+          <div class="option-grid cols-2">
+            <label class="opt-card"><input type="radio" name="torres" value="Sí, dentro de la localidad"> Sí, dentro de la localidad</label>
+            <label class="opt-card"><input type="radio" name="torres" value="Sí, en un cerro o camino cercano"> Sí, en un cerro o camino cercano</label>
+            <label class="opt-card"><input type="radio" name="torres" value="No se ven torres"> No se ven torres</label>
+            <label class="opt-card"><input type="radio" name="torres" value="No sabe"> No sabe</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">6.2 ¿Cuenta el municipio con algún edificio, sede o terreno propio con electricidad en la localidad? <span class="req">*</span></label>
+          <span class="help">Permitiría evaluar instalación de equipamiento de comunicaciones sin costo de arriendo.</span>
+          <div class="option-grid cols-2">
+            <label class="opt-card"><input type="radio" name="terrenoMunicipal" value="Sí"> Sí</label>
+            <label class="opt-card"><input type="radio" name="terrenoMunicipal" value="No"> No</label>
+            <label class="opt-card"><input type="radio" name="terrenoMunicipal" value="No sabe"> No sabe</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 7: GEOGRAFÍA, ACCESOS Y ENVÍO -->
+      <div class="card step-pane" data-step="7">
+        <h2 class="sec-title">7. Geografía, Clima, Accesos y Envío</h2>
+        <p class="sec-desc">Último paso: entorno físico, accesibilidad invernal y observaciones locales.</p>
+
+        <div class="field">
+          <label class="q-label">7.1 ¿Cómo describiría el entorno físico de la localidad? <span class="req">*</span></label>
+          <div class="option-grid cols-2">
+            <label class="opt-card"><input type="checkbox" name="entorno" value="Terreno plano y despejado (pampa)"> Terreno plano y despejado (pampa)</label>
+            <label class="opt-card"><input type="checkbox" name="entorno" value="Rodeado de cerros o quebradas"> Rodeado de cerros o quebradas</label>
+            <label class="opt-card"><input type="checkbox" name="entorno" value="Presencia de bosques o árboles muy altos cerca de las casas"> Bosques o árboles muy altos</label>
+            <label class="opt-card"><input type="checkbox" name="entorno" value="Zona costera, canales o islas"> Zona costera, canales o islas</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">7.2 ¿Cómo es el acceso vehicular a la localidad durante el año? <span class="req">*</span></label>
+          <div class="option-grid">
+            <label class="opt-card"><input type="radio" name="acceso" value="Camino pavimentado o ripio transitable todo el año"> Camino pavimentado o ripio transitable todo el año</label>
+            <label class="opt-card"><input type="radio" name="acceso" value="Acceso terrestre que se corta o dificulta en invierno por nieve/escarcha"> Acceso terrestre que se corta o dificulta en invierno por nieve/escarcha</label>
+            <label class="opt-card"><input type="radio" name="acceso" value="Requiere cruce en barcaza, transbordador o acceso marítimo/aéreo"> Requiere cruce en barcaza, transbordador o acceso marítimo/aéreo</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label" for="observaciones">7.3 Observaciones climáticas, de infraestructura o proyectos próximos</label>
+          <textarea id="observaciones" placeholder="Ej.: vientos extremos habituales, cortes frecuentes de luz en invierno, nuevos loteos o pavimentación..."></textarea>
+        </div>
+
+        <div class="summary-preview" id="livePreview">
+          <strong>Vista previa del diagnóstico preliminar:</strong> Complete las preguntas anteriores para ver el cálculo automático.
+        </div>
+      </div>
+
+      <!-- Wizard Navigation -->
+      <div class="card" style="padding:14px 20px;">
+        <div class="nav-footer" style="margin-top:0;padding-top:0;border-top:none;">
+          <button type="button" class="btn btn-outline" id="btnPrev" onclick="changeStep(-1)" disabled>← Anterior</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-primary" id="btnNext" onclick="changeStep(1)">Siguiente →</button>
+            <button type="button" class="btn btn-success hidden" id="btnSubmit" onclick="submitSurvey()">✅ Guardar y Enviar Encuesta</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW 2: DATA & SYNC DASHBOARD                                          -->
+  <!-- ====================================================================== -->
+  <section id="viewData" class="hidden">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-lbl">Encuestas en Dispositivo</div>
+        <div class="kpi-val" id="kpiTotal">0</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-lbl">Pendientes de Envío</div>
+        <div class="kpi-val" id="kpiPending">0</div>
+      </div>
+      <div class="kpi-card crit">
+        <div class="kpi-lbl">Prioridad Alta (Crítica)</div>
+        <div class="kpi-val" id="kpiCrit">0</div>
+      </div>
+      <div class="kpi-card ok">
+        <div class="kpi-lbl">Descarga Promedio (Mbps)</div>
+        <div class="kpi-val" id="kpiAvgMbps">--</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <h2 class="sec-title" style="margin:0;">Registros Relevados</h2>
+          <p class="sec-desc" style="margin:0;">Respaldo local automático + sincronización directa a Google Sheets.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="syncAllPending()">🔄 Sincronizar Pendientes</button>
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 Exportar CSV (Excel)</button>
+          <button class="btn btn-outline btn-sm" onclick="exportJSON()">📦 Exportar JSON</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Comuna</th>
+              <th>Localidad</th>
+              <th>Speedtest (D/U/Ping)</th>
+              <th>Tecnología Sugerida</th>
+              <th>Prioridad</th>
+              <th>Estado BD</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTbody">
+            <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">Aún no hay registros en este dispositivo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ======================================================================== -->
+<!-- CONFIGURATION MODAL (GOOGLE SHEETS WEB APP URL)                          -->
+<!-- ======================================================================== -->
+<div class="modal-backdrop" id="configModal">
+  <div class="modal">
+    <h3>⚙️ Conexión a Base de Datos (Google Sheets)</h3>
+    <p>Pega aquí la <strong>URL de la Aplicación Web</strong> obtenida al implementar el script <code>Receptor_Web_Magallanes.js</code> en tu planilla <code>BD_Catastro_Conectividad_Magallanes</code>.</p>
+
+    <div class="field">
+      <label class="q-label" for="cfgScriptUrl">URL del Web App de Google Apps Script</label>
+      <input type="url" id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+      <span class="help">Consejo profesional: antes de subir este archivo a Netlify o Cloudflare Pages, también puedes pegar esta misma URL fija en la constante <code>DEFAULT_APPS_SCRIPT_URL</code> dentro del código HTML para que los municipios no tengan que configurarla.</span>
+    </div>
+
+    <div id="testConnResult" class="banner info hidden"></div>
+
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:16px;">
+      <button class="btn btn-outline btn-sm" onclick="testConnection()">🔌 Probar Conexión</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="closeConfigModal()">Cerrar</button>
+        <button class="btn btn-primary btn-sm" onclick="saveConfig()">Guardar Configuración</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// CONFIGURACIÓN FIJA PARA DESPLIEGUE EN PRODUCCIÓN (EDITAR ANTES DE SUBIR)
+// ============================================================================
+// 1. Implementa Receptor_Web_Magallanes.js en tu Google Sheet como Aplicación Web.
+// 2. Pega la URL https://script.google.com/macros/s/.../exec entre las comillas abajo:
+const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyeZ5G6FiWIxSPe1Bk6LeMvpRSna00uzOusq1O8Sw2z_fuEh6eE8ybE_fEOnfK_c3MH/exec";
+
+// ============================================================================
+// ESTADO GLOBAL DE LA APLICACIÓN
+// ============================================================================
+const STORAGE_KEY = "catastro_magallanes_v2_records";
+const CONFIG_KEY  = "catastro_magallanes_v2_config";
+
+const STEP_NAMES = [
+  "Identificación",
+  "Población",
+  "Conectividad",
+  "Speedtest",
+  "Energía/Postes",
+  "Torres/Sitios",
+  "Geografía/Envío"
+];
+
+let currentStep = 1;
+let currentTests = []; // Mediciones realizadas en la encuesta en curso
+let activeWs = null;
+let speedtestAborted = false;
+let detectedIspInfo = { isp: "", city: "", ip: "" };
+
+// ============================================================================
+// INICIALIZACIÓN
+// ============================================================================
+document.addEventListener("DOMContentLoaded", () => {
+  initStepDots();
+  bindOptionCardHighlight();
+  updateNetStatus();
+  updateDbStatus();
+  renderRecordsTable();
+  updatePendingBanner();
+
+  window.addEventListener("online", () => {
+    updateNetStatus();
+    showToast("Conexión restablecida. Puedes sincronizar tus registros pendientes.");
+    updatePendingBanner();
+  });
+  window.addEventListener("offline", () => {
+    updateNetStatus();
+    showToast("Sin conexión a internet. Las encuestas se guardarán localmente en el dispositivo.");
+  });
+
+  // Refresh live preview when changing key inputs
+  document.getElementById("catastroForm").addEventListener("change", updateLivePreview);
+});
+
+function getConfig() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}"); } catch (e) {}
+  return {
+    scriptUrl: (saved.scriptUrl || DEFAULT_APPS_SCRIPT_URL || "").trim()
+  };
+}
+
+function getRecords() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+  catch (e) { return []; }
+}
+
+function saveRecords(arr) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+  renderRecordsTable();
+  updatePendingBanner();
+}
+
+function updateNetStatus() {
+  const pill = document.getElementById("netStatusPill");
+  if (navigator.onLine) {
+    pill.innerHTML = '<span class="dot online"></span> En línea';
+  } else {
+    pill.innerHTML = '<span class="dot offline"></span> Sin señal (Offline)';
+  }
+}
+
+function updateDbStatus() {
+  const cfg = getConfig();
+  const pill = document.getElementById("dbStatusPill");
+  if (cfg.scriptUrl) {
+    pill.innerHTML = '<span class="dot online"></span> Google Sheets conectado';
+  } else {
+    pill.innerHTML = '<span class="dot warn"></span> Modo local (sin URL BD)';
+  }
+}
+
+function initStepDots() {
+  const wrap = document.getElementById("stepDots");
+  wrap.innerHTML = STEP_NAMES.map((name, i) =>
+    `<div class="step-dot ${i === 0 ? 'active' : ''}" onclick="goToStep(${i + 1})">${i + 1}. ${name}</div>`
+  ).join("");
+}
+
+function bindOptionCardHighlight() {
+  document.querySelectorAll(".opt-card input").forEach(inp => {
+    inp.addEventListener("change", () => {
+      if (inp.type === "radio") {
+        document.querySelectorAll(`input[name="${inp.name}"]`).forEach(r => {
+          r.closest(".opt-card").classList.toggle("selected", r.checked);
+        });
+      } else {
+        inp.closest(".opt-card").classList.toggle("selected", inp.checked);
+      }
+    });
+  });
+}
+
+// ============================================================================
+// NAVEGACIÓN DE PASOS Y VISTAS
+// ============================================================================
+function switchView(view) {
+  document.getElementById("viewForm").classList.toggle("hidden", view !== "form");
+  document.getElementById("viewData").classList.toggle("hidden", view !== "data");
+  document.getElementById("tabFormBtn").classList.toggle("active", view === "form");
+  document.getElementById("tabDataBtn").classList.toggle("active", view === "data");
+  if (view === "data") renderRecordsTable();
+}
+
+function goToStep(step) {
+  if (step < 1 || step > 7) return;
+  if (step > currentStep && !validateStep(currentStep)) return;
+  currentStep = step;
+  renderStep();
+}
+
+function changeStep(delta) {
+  if (delta > 0 && !validateStep(currentStep)) return;
+  currentStep = Math.max(1, Math.min(7, currentStep + delta));
+  renderStep();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderStep() {
+  document.querySelectorAll(".step-pane").forEach(p => {
+    p.classList.toggle("active", Number(p.dataset.step) === currentStep);
+  });
+  const pct = Math.round((currentStep / 7) * 100);
+  document.getElementById("stepLabel").textContent = `Paso ${currentStep} de 7 — ${STEP_NAMES[currentStep - 1]}`;
+  document.getElementById("stepPct").textContent = `${pct}%`;
+  document.getElementById("progressFill").style.width = `${pct}%`;
+
+  document.querySelectorAll(".step-dot").forEach((d, idx) => {
+    d.classList.toggle("active", idx + 1 === currentStep);
+    d.classList.toggle("done", idx + 1 < currentStep);
+  });
+
+  document.getElementById("btnPrev").disabled = currentStep === 1;
+  document.getElementById("btnNext").classList.toggle("hidden", currentStep === 7);
+  document.getElementById("btnSubmit").classList.toggle("hidden", currentStep !== 7);
+
+  if (currentStep === 7) {
+    updateLivePreview();
+  }
+}
+
+function getRadioVal(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : "";
+}
+function getCheckVals(name) {
+  return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(i => i.value);
+}
+
+function validateStep(step) {
+  if (step === 1) {
+    if (!val("comuna")) return warn("Seleccione una comuna.");
+    if (!val("localidad")) return warn("Ingrese el nombre de la localidad o sector.");
+    if (!val("contactoNombre")) return warn("Ingrese el nombre y cargo de quien responde.");
+    if (!val("contactoFono")) return warn("Ingrese un teléfono o WhatsApp de contacto.");
+  }
+  if (step === 2) {
+    if (!getRadioVal("viviendas")) return warn("Seleccione la cantidad aproximada de viviendas.");
+    if (!getRadioVal("distribucion")) return warn("Seleccione cómo están distribuidas las casas.");
+    if (!getRadioVal("flotante")) return warn("Indique si existe población flotante.");
+    if (getCheckVals("recintos").length === 0) return warn("Marque al menos una opción en recintos públicos.");
+  }
+  if (step === 3) {
+    if (!val("op_entel") || !val("op_movistar") || !val("op_claro") || !val("op_wom"))
+      return warn("Complete el estado de señal para las 4 compañías móviles (puede elegir 'No sabe').");
+    if (getCheckVals("internetActual").length === 0) return warn("Marque al menos una opción de internet domiciliario.");
+    if (!getRadioVal("wifiPublico")) return warn("Indique si existe Wi-Fi público.");
+    if (!getRadioVal("problema")) return warn("Indique el principal problema de conectividad.");
+  }
+  if (step === 5) {
+    if (!getRadioVal("electricidad")) return warn("Indique cómo se abastece de electricidad la localidad.");
+    if (!getRadioVal("postes")) return warn("Indique si existen postes eléctricos.");
+  }
+  if (step === 6) {
+    if (!getRadioVal("torres")) return warn("Indique si se divisan torres de telecomunicaciones.");
+    if (!getRadioVal("terrenoMunicipal")) return warn("Indique si el municipio cuenta con edificio o terreno propio.");
+  }
+  if (step === 7) {
+    if (getCheckVals("entorno").length === 0) return warn("Marque al menos una característica del entorno físico.");
+    if (!getRadioVal("acceso")) return warn("Indique cómo es el acceso vehicular durante el año.");
+  }
+  return true;
+}
+
+function val(id) { return (document.getElementById(id).value || "").trim(); }
+function warn(msg) { showToast("⚠️ " + msg); return false; }
+
+// ============================================================================
+// LÓGICA CONDICIONAL Y GPS
+// ============================================================================
+function toggleHorarioElec() {
+  const v = getRadioVal("electricidad");
+  document.getElementById("horarioElecWrap").classList.toggle("hidden", v !== "Generador comunitario con horario limitado");
+}
+
+function togglePostesDetalle() {
+  const v = getRadioVal("postes");
+  const show = v === "Sí, en casi toda la localidad" || v === "Solo en una parte o calle principal";
+  document.getElementById("postesDetalleWrap").classList.toggle("hidden", !show);
+  if (!show) {
+    document.querySelectorAll('input[name="estadoPostes"], input[name="materialPostes"]').forEach(el => {
+      el.checked = false;
+      el.closest(".opt-card").classList.remove("selected");
+    });
+  }
+}
+
+function capturarGPS() {
+  const info = document.getElementById("gpsInfo");
+  const btn = document.getElementById("btnGps");
+  if (!navigator.geolocation) {
+    info.innerHTML = '<span style="color:var(--red)">Este navegador no soporta geolocalización.</span>';
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "⏳ Ubicando...";
+  info.textContent = "Obteniendo coordenadas satelitales GPS...";
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const lat = pos.coords.latitude.toFixed(6);
+      const lon = pos.coords.longitude.toFixed(6);
+      const acc = Math.round(pos.coords.accuracy);
+      document.getElementById("coordenadas").value = `${lat}, ${lon}`;
+      info.innerHTML = `✅ Ubicación capturada (precisión aprox. ±${acc} m) — <a href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" rel="noopener">Ver en Google Maps ↗</a>`;
+      btn.disabled = false;
+      btn.textContent = "📍 Capturar GPS";
+    },
+    err => {
+      info.innerHTML = `<span style="color:var(--red)">No se pudo obtener GPS (${err.message}). Asegúrese de abrir la página por HTTPS y permitir ubicación.</span>`;
+      btn.disabled = false;
+      btn.textContent = "📍 Capturar GPS";
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+}
+
+// ============================================================================
+// MOTOR DE TEST DE VELOCIDAD REAL GRATUITO: M-LAB NDT7 (NATIVO WEBSOCKET)
+// ============================================================================
+async function detectIspAuto() {
+  try {
+    const r = await fetch("https://ipwho.is/", { signal: AbortSignal.timeout(4500) });
+    if (r.ok) {
+      const j = await r.json();
+      if (j && j.success !== false) {
+        const isp = (j.connection && (j.connection.isp || j.connection.org)) || "";
+        const city = j.city ? `${j.city}, ${j.country_code || ""}` : "";
+        detectedIspInfo = { isp: isp || "No identificado", city, ip: j.ip || "" };
+        document.getElementById("metaIsp").textContent = detectedIspInfo.isp;
+        return detectedIspInfo;
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const r2 = await fetch("https://ipapi.co/json/", { signal: AbortSignal.timeout(4500) });
+    if (r2.ok) {
+      const j2 = await r2.json();
+      detectedIspInfo = {
+        isp: j2.org || "No identificado",
+        city: j2.city ? `${j2.city}, ${j2.country_code || ""}` : "",
+        ip: j2.ip || ""
+      };
+      document.getElementById("metaIsp").textContent = detectedIspInfo.isp;
+      return detectedIspInfo;
+    }
+  } catch (e) {}
+
+  document.getElementById("metaIsp").textContent = "No detectado";
+  return detectedIspInfo;
+}
+
+function setGauge(mbps, color) {
+  const clamped = Math.max(0, Math.min(mbps, 200));
+  // Logarithmic-friendly curve so 5-50 Mbps looks expressive on rural links
+  const ratio = Math.min(1, Math.log10(1 + clamped) / Math.log10(201));
+  const arc = document.getElementById("gaugeArc");
+  arc.style.strokeDashoffset = (283 * (1 - ratio)).toFixed(1);
+  if (color) arc.style.stroke = color;
+  document.getElementById("gaugeVal").textContent = mbps.toFixed(1);
+}
+
+function abortSpeedtest() {
+  speedtestAborted = true;
+  if (activeWs) {
+    try { activeWs.close(); } catch (e) {}
+    activeWs = null;
+  }
+  document.getElementById("speedStatus").textContent = "Medición cancelada por el usuario.";
+  document.getElementById("engineBadge").textContent = "Cancelado";
+  toggleSpeedButtons(false);
+}
+
+function toggleSpeedButtons(running) {
+  document.getElementById("btnStartSpeed").disabled = running;
+  document.getElementById("btnStopSpeed").classList.toggle("hidden", !running);
+}
+
+async function runRealSpeedtest() {
+  if (!navigator.onLine) {
+    return warn("Sin conexión a internet. No es posible ejecutar el test ahora.");
+  }
+  if (!document.getElementById("mlabConsent").checked) {
+    return warn("Debes aceptar el aviso de M-Lab para ejecutar el test automático.");
+  }
+  const red = val("redPrueba");
+  if (!red) {
+    return warn("Primero selecciona el tipo de conexión (4.1) antes de iniciar la prueba.");
+  }
+
+  speedtestAborted = false;
+  toggleSpeedButtons(true);
+  setGauge(0, "#38BDF8");
+  document.getElementById("mDown").textContent = "...";
+  document.getElementById("mUp").textContent = "...";
+  document.getElementById("mPing").textContent = "...";
+  document.getElementById("engineBadge").textContent = "Buscando servidor...";
+  document.getElementById("speedStatus").textContent = "Consultando servidor M-Lab NDT7 más cercano...";
+
+  // Detect ISP in parallel (non-blocking)
+  const ispPromise = detectIspAuto();
+
+  try {
+    // 1. Locate nearest M-Lab NDT7 server via Locate API v2
+    const locUrl = "https://locate.measurementlab.net/v2/nearest/ndt/ndt7?client_name=catastro-magallanes-web&client_version=2.0.0";
+    const locResp = await fetch(locUrl, { signal: AbortSignal.timeout(10000) });
+    if (locResp.status === 204 || locResp.status === 429 || locResp.status === 503) {
+      throw new Error("Servidores M-Lab ocupados momentáneamente (HTTP " + locResp.status + "). Reintente en unos segundos o ingrese el dato manual.");
+    }
+    if (!locResp.ok) {
+      throw new Error("No se pudo contactar el servicio de localización M-Lab (HTTP " + locResp.status + ").");
+    }
+    const locData = await locResp.json();
+    const results = (locData && locData.results) || [];
+    if (!results.length) {
+      throw new Error("No se encontraron servidores M-Lab disponibles en este momento.");
+    }
+
+    // Try candidate servers in order until one succeeds
+    let finalRes = null;
+    let lastErr = null;
+    for (let i = 0; i < Math.min(results.length, 3); i++) {
+      if (speedtestAborted) return;
+      const srv = results[i];
+      const srvCity = srv.location ? `${srv.location.city || ""}, ${srv.location.country || ""}` : srv.machine;
+      const srvLabel = `${srvCity} (${srv.machine || "M-Lab"})`;
+      document.getElementById("metaServer").textContent = srvLabel;
+
+      const dlUrl = srv.urls && srv.urls["wss:///ndt/v7/download"];
+      const ulUrl = srv.urls && srv.urls["wss:///ndt/v7/upload"];
+      if (!dlUrl || !ulUrl) continue;
+
+      try {
+        // PHASE 1: DOWNLOAD
+        document.getElementById("engineBadge").textContent = "Fase 1/2: Descarga";
+        document.getElementById("speedStatus").textContent = `Midiendo velocidad de DESCARGA contra ${srvCity}...`;
+        const dl = await runNdt7Download(dlUrl);
+        if (speedtestAborted) return;
+
+        document.getElementById("mDown").textContent = dl.mbps.toFixed(1);
+        if (dl.pingMs !== null) {
+          document.getElementById("mPing").textContent = Math.round(dl.pingMs);
+        }
+
+        // PHASE 2: UPLOAD
+        document.getElementById("engineBadge").textContent = "Fase 2/2: Subida";
+        document.getElementById("speedStatus").textContent = `Midiendo velocidad de SUBIDA contra ${srvCity}...`;
+        setGauge(0, "#A78BFA");
+        const ul = await runNdt7Upload(ulUrl);
+        if (speedtestAborted) return;
+
+        document.getElementById("mUp").textContent = ul.mbps.toFixed(1);
+        const bestPing = dl.pingMs !== null ? dl.pingMs : ul.pingMs;
+        document.getElementById("mPing").textContent = bestPing !== null ? Math.round(bestPing) : "--";
+
+        finalRes = {
+          descarga: Number(dl.mbps.toFixed(2)),
+          subida:   Number(ul.mbps.toFixed(2)),
+          ping:     bestPing !== null ? Math.round(bestPing) : 0,
+          servidor: srvLabel,
+          motor:    "M-Lab NDT7"
+        };
+        break;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+
+    if (!finalRes) {
+      throw lastErr || new Error("No se pudo completar la conexión WebSocket con los servidores M-Lab.");
+    }
+
+    const ispData = await ispPromise;
+
+    // Auto-fill form inputs
+    document.getElementById("speedDown").value = finalRes.descarga;
+    document.getElementById("speedUp").value   = finalRes.subida;
+    document.getElementById("speedPing").value = finalRes.ping;
+
+    // Save into locality's measurements array
+    const measurement = {
+      timestamp: new Date().toISOString(),
+      redDeclarada: red,
+      ispDetectado: ispData.isp || "No detectado",
+      ipCiudad:     ispData.city || "",
+      descarga:     finalRes.descarga,
+      subida:       finalRes.subida,
+      ping:         finalRes.ping,
+      servidor:     finalRes.servidor,
+      motor:        finalRes.motor
+    };
+    currentTests.push(measurement);
+    renderCurrentTests();
+
+    setGauge(finalRes.descarga, "#4ADE80");
+    document.getElementById("engineBadge").textContent = "Completado ✓";
+    document.getElementById("speedStatus").textContent = `Medición registrada: ${finalRes.descarga} Mbps bajada / ${finalRes.subida} Mbps subida / ${finalRes.ping} ms ping`;
+    showToast("✅ Medición real registrada y lista para guardar en la BD.");
+
+  } catch (err) {
+    if (!speedtestAborted) {
+      document.getElementById("engineBadge").textContent = "Error de conexión";
+      document.getElementById("speedStatus").textContent = "⚠️ " + (err.message || "Error al ejecutar test.");
+      document.getElementById("manualSpeedBox").open = true;
+      showToast("No se pudo completar el test M-Lab. Puedes reintentar o ingresar el dato manual.");
+    }
+  } finally {
+    activeWs = null;
+    toggleSpeedButtons(false);
+  }
+}
+
+function runNdt7Download(url) {
+  return new Promise((resolve, reject) => {
+    const tConnectStart = performance.now();
+    const ws = new WebSocket(url, "net.measurementlab.ndt.v7");
+    activeWs = ws;
+    ws.binaryType = "arraybuffer";
+
+    let tStart = null;
+    let totalBytes = 0;
+    let lastUi = 0;
+    let minRttMs = null;
+    let handshakeMs = null;
+    let serverMbps = null;
+    let settled = false;
+
+    const finish = (err) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (err) return reject(err);
+      const elapsedSec = Math.max((performance.now() - (tStart || tConnectStart)) / 1000, 0.05);
+      const clientMbps = (totalBytes * 8) / (elapsedSec * 1e6);
+      const mbps = clientMbps > 0 ? clientMbps : (serverMbps || 0);
+      resolve({ mbps, pingMs: minRttMs !== null ? minRttMs : handshakeMs });
+    };
+
+    const timer = setTimeout(() => {
+      try { ws.close(); } catch (e) {}
+      finish(totalBytes > 0 ? null : new Error("Tiempo de espera agotado en prueba de descarga."));
+    }, 14000);
+
+    ws.onopen = () => {
+      tStart = performance.now();
+      handshakeMs = Math.max(1, tStart - tConnectStart);
+    };
+
+    ws.onmessage = (ev) => {
+      if (speedtestAborted) { ws.close(); return; }
+      const now = performance.now();
+      if (typeof ev.data === "string") {
+        totalBytes += ev.data.length;
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.TCPInfo) {
+            if (msg.TCPInfo.MinRTT > 0) minRttMs = msg.TCPInfo.MinRTT / 1000;
+            else if (msg.TCPInfo.RTT > 0 && minRttMs === null) minRttMs = msg.TCPInfo.RTT / 1000;
+            if (msg.TCPInfo.BytesAcked > 0 && msg.TCPInfo.ElapsedTime > 0) {
+              serverMbps = (msg.TCPInfo.BytesAcked * 8) / msg.TCPInfo.ElapsedTime;
+            }
+          }
+        } catch (e) {}
+      } else {
+        totalBytes += (ev.data.byteLength || ev.data.size || 0);
+      }
+
+      if (tStart && now - lastUi > 160) {
+        lastUi = now;
+        const sec = Math.max((now - tStart) / 1000, 0.05);
+        const liveMbps = (totalBytes * 8) / (sec * 1e6);
+        setGauge(liveMbps, "#38BDF8");
+        document.getElementById("mDown").textContent = liveMbps.toFixed(1);
+        if (minRttMs !== null) document.getElementById("mPing").textContent = Math.round(minRttMs);
+      }
+    };
+
+    ws.onerror = () => finish(new Error("Conexión WebSocket rechazada en descarga (posible bloqueo de red)."));
+    ws.onclose = () => finish(totalBytes > 0 ? null : new Error("El servidor cerró la descarga sin transferir datos."));
+  });
+}
+
+function runNdt7Upload(url) {
+  return new Promise((resolve, reject) => {
+    const tConnectStart = performance.now();
+    const ws = new WebSocket(url, "net.measurementlab.ndt.v7");
+    activeWs = ws;
+    ws.binaryType = "arraybuffer";
+
+    const DURATION_MS = 10000;
+    const MAX_MSG_SIZE = 1 << 20; // 1 MB
+    let chunk = new Uint8Array(8192);
+    let tStart = null;
+    let totalSent = 0;
+    let lastUi = 0;
+    let serverMbps = null;
+    let minRttMs = null;
+    let handshakeMs = null;
+    let settled = false;
+
+    const finish = (err) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(safetyTimer);
+      if (err) return reject(err);
+      const elapsedSec = Math.max((performance.now() - (tStart || tConnectStart)) / 1000, 0.05);
+      const ackedBytes = Math.max(0, totalSent - (ws.bufferedAmount || 0));
+      const clientMbps = (ackedBytes * 8) / (elapsedSec * 1e6);
+      const mbps = (serverMbps !== null && serverMbps > 0) ? serverMbps : clientMbps;
+      resolve({ mbps, pingMs: minRttMs !== null ? minRttMs : handshakeMs });
+    };
+
+    const safetyTimer = setTimeout(() => {
+      try { ws.close(); } catch (e) {}
+      finish(null);
+    }, DURATION_MS + 4000);
+
+    function pump() {
+      if (settled || speedtestAborted || ws.readyState !== WebSocket.OPEN) return;
+      const now = performance.now();
+      const elapsed = now - tStart;
+      if (elapsed >= DURATION_MS) {
+        try { ws.close(); } catch (e) {}
+        return;
+      }
+
+      // Dynamically scale message size per NDT7 spec
+      if (chunk.byteLength * 2 <= MAX_MSG_SIZE && totalSent >= chunk.byteLength * 16) {
+        chunk = new Uint8Array(chunk.byteLength * 2);
+      }
+
+      let burst = 0;
+      while (ws.bufferedAmount < 7 * chunk.byteLength && burst < 4) {
+        ws.send(chunk);
+        totalSent += chunk.byteLength;
+        burst++;
+      }
+
+      if (now - lastUi > 180) {
+        lastUi = now;
+        const sec = Math.max(elapsed / 1000, 0.05);
+        const liveMbps = (serverMbps !== null && serverMbps > 0)
+          ? serverMbps
+          : (Math.max(0, totalSent - ws.bufferedAmount) * 8) / (sec * 1e6);
+        setGauge(liveMbps, "#A78BFA");
+        document.getElementById("mUp").textContent = liveMbps.toFixed(1);
+      }
+
+      setTimeout(pump, 0);
+    }
+
+    ws.onopen = () => {
+      tStart = performance.now();
+      handshakeMs = Math.max(1, tStart - tConnectStart);
+      pump();
+    };
+
+    ws.onmessage = (ev) => {
+      if (typeof ev.data === "string") {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.AppInfo && msg.AppInfo.NumBytes > 0 && msg.AppInfo.ElapsedTime > 0) {
+            serverMbps = (msg.AppInfo.NumBytes * 8) / msg.AppInfo.ElapsedTime;
+          }
+          if (msg.TCPInfo) {
+            if (msg.TCPInfo.MinRTT > 0) minRttMs = msg.TCPInfo.MinRTT / 1000;
+            else if (msg.TCPInfo.RTT > 0 && minRttMs === null) minRttMs = msg.TCPInfo.RTT / 1000;
+          }
+        } catch (e) {}
+      }
+    };
+
+    ws.onerror = () => finish(new Error("Conexión WebSocket rechazada en subida."));
+    ws.onclose = () => finish(null);
+  });
+}
+
+function renderCurrentTests() {
+  const wrap = document.getElementById("testsContainer");
+  const list = document.getElementById("testsList");
+  if (!currentTests.length) {
+    wrap.classList.add("hidden");
+    return;
+  }
+  wrap.classList.remove("hidden");
+  list.innerHTML = currentTests.map((t, idx) => `
+    <div class="test-chip">
+      <div>
+        <strong>#${idx + 1} ${escapeHtml(t.redDeclarada)}</strong>
+        <span style="color:var(--muted);">(${escapeHtml(t.ispDetectado)})</span><br/>
+        ⬇️ <strong>${t.descarga} Mbps</strong> · ⬆️ <strong>${t.subida} Mbps</strong> · ⏱️ <strong>${t.ping} ms</strong>
+        <span style="font-size:0.74rem;color:var(--muted);">[${escapeHtml(t.motor)}]</span>
+      </div>
+      <button type="button" class="btn btn-danger btn-sm" onclick="removeTest(${idx})">Eliminar</button>
+    </div>
+  `).join("");
+}
+
+function removeTest(idx) {
+  currentTests.splice(idx, 1);
+  renderCurrentTests();
+}
+
+// ============================================================================
+// CÁLCULO DE DIAGNÓSTICO PRELIMINAR (IDÉNTICO A GOOGLE SHEETS)
+// ============================================================================
+function calcularDiagnostico(rec) {
+  const ent = rec.entorno || "";
+  const acc = rec.acceso || "";
+  const dist = rec.distribucion || "";
+  const elec = rec.electricidad || "";
+  const post = rec.postes || "";
+  const ops = [rec.opEntel, rec.opMovistar, rec.opClaro, rec.opWom];
+  const buenas = ops.filter(x => x === "Buena señal (voz y datos)").length;
+  const debiles = ops.filter(x => x === "Solo voz / señal muy débil").length;
+  const mbps = rec.descarga !== "" && rec.descarga !== null ? Number(rec.descarga) : null;
+
+  let tech = "Híbrida (WISP / FWA / FTTH parcial)";
+  if (ent.includes("Zona costera") || acc.includes("barcaza")) {
+    if (dist.includes("Agrupadas") && elec.includes("24 horas") && post.includes("casi toda")) {
+      tech = "FTTH + Backhaul Satelital/Microondas";
+    } else {
+      tech = "Satelital + Wi-Fi / Celular Local";
+    }
+  } else if (dist.includes("Agrupadas") && elec.includes("24 horas") && (post.includes("casi toda") || post.includes("calle principal"))) {
+    tech = "FTTH (Fibra Óptica)";
+  } else if (dist.includes("Muy dispersas")) {
+    tech = "FWA 4G/5G o WISP";
+  }
+
+  let prioridad = "Baja";
+  if ((buenas === 0 && debiles === 0) || (mbps !== null && !isNaN(mbps) && mbps < 5)) {
+    prioridad = "Alta (Crítica)";
+  } else if (buenas === 0 || (mbps !== null && !isNaN(mbps) && mbps < 25)) {
+    prioridad = "Media";
+  }
+
+  const alertaElec = elec.includes("24 horas") ? "OK (Red 24/7)" : "Requiere respaldo solar/baterías";
+  return { tech, prioridad, alertaElec, buenas };
+}
+
+function buildPayloadFromForm() {
+  const recintos = getCheckVals("recintos");
+  if (val("recintosOtro")) recintos.push(val("recintosOtro"));
+
+  let elec = getRadioVal("electricidad");
+  if (elec === "Generador comunitario con horario limitado" && val("horarioElec")) {
+    elec += ` (${val("horarioElec")})`;
+  }
+
+  const downVal = val("speedDown");
+  const upVal   = val("speedUp");
+  const pingVal = val("speedPing");
+
+  // If user entered manual speed values without running M-Lab, also include as 1 measurement
+  const medicionesFinales = [...currentTests];
+  if (medicionesFinales.length === 0 && (downVal !== "" || upVal !== "" || pingVal !== "")) {
+    medicionesFinales.push({
+      timestamp: new Date().toISOString(),
+      redDeclarada: val("redPrueba") || "Ingreso manual",
+      ispDetectado: detectedIspInfo.isp || "Manual",
+      ipCiudad: detectedIspInfo.city || "",
+      descarga: downVal !== "" ? Number(downVal) : "",
+      subida:   upVal !== "" ? Number(upVal) : "",
+      ping:     pingVal !== "" ? Number(pingVal) : "",
+      servidor: "N/A (Manual)",
+      motor:    "Manual"
+    });
+  }
+
+  const rec = {
+    id: "MAG-" + Date.now().toString(36).toUpperCase(),
+    fecha: new Date().toISOString(),
+    comuna: val("comuna"),
+    localidad: val("localidad"),
+    coordenadas: val("coordenadas"),
+    contactoNombre: val("contactoNombre"),
+    contactoFono: val("contactoFono"),
+    viviendas: getRadioVal("viviendas"),
+    distribucion: getRadioVal("distribucion"),
+    flotante: getRadioVal("flotante"),
+    recintos: recintos.join(", "),
+    opEntel: val("op_entel"),
+    opMovistar: val("op_movistar"),
+    opClaro: val("op_claro"),
+    opWom: val("op_wom"),
+    internetActual: getCheckVals("internetActual").join(", "),
+    wifiPublico: getRadioVal("wifiPublico"),
+    problema: getRadioVal("problema"),
+    realizoSpeedtest: medicionesFinales.length > 0 ? "Sí, medición registrada vía Web" : "No registró medición",
+    redPrueba: val("redPrueba") || (medicionesFinales[0] ? medicionesFinales[0].redDeclarada : ""),
+    descarga: downVal !== "" ? Number(downVal) : "",
+    subida:   upVal !== "" ? Number(upVal) : "",
+    ping:     pingVal !== "" ? Number(pingVal) : "",
+    electricidad: elec,
+    postes: getRadioVal("postes"),
+    estadoPostes: getRadioVal("estadoPostes") || "No aplica",
+    materialPostes: getRadioVal("materialPostes") || "No aplica",
+    torres: getRadioVal("torres"),
+    terrenoMunicipal: getRadioVal("terrenoMunicipal"),
+    entorno: getCheckVals("entorno").join(", "),
+    acceso: getRadioVal("acceso"),
+    observaciones: val("observaciones"),
+    fotos: "",
+    mediciones: medicionesFinales,
+    userAgent: navigator.userAgent.slice(0, 120),
+    synced: false
+  };
+  rec.diagnostico = calcularDiagnostico(rec);
+  return rec;
+}
+
+function updateLivePreview() {
+  if (currentStep !== 7) return;
+  const rec = buildPayloadFromForm();
+  const d = rec.diagnostico;
+  document.getElementById("livePreview").innerHTML = `
+    <strong>Vista previa del diagnóstico para ${escapeHtml(rec.localidad || "esta localidad")} (${escapeHtml(rec.comuna || "—")}):</strong><br/>
+    • <strong>Tecnología preliminar sugerida:</strong> ${escapeHtml(d.tech)}<br/>
+    • <strong>Prioridad / Brecha:</strong> ${escapeHtml(d.prioridad)} · <strong>Energía:</strong> ${escapeHtml(d.alertaElec)}<br/>
+    • <strong>Mediciones de velocidad adjuntas:</strong> ${rec.mediciones.length} prueba(s)
+  `;
+}
+
+// ============================================================================
+// ENVÍO Y SINCRONIZACIÓN CON GOOGLE SHEETS
+// ============================================================================
+async function postToGoogleSheets(rec) {
+  const cfg = getConfig();
+  if (!cfg.scriptUrl) throw new Error("NO_URL");
+
+  // text/plain evita CORS preflight OPTIONS que Google Apps Script rechaza
+  const resp = await fetch(cfg.scriptUrl, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(rec)
+  });
+
+  if (!resp.ok) throw new Error("HTTP " + resp.status);
+  const data = await resp.json();
+  if (!data || !data.ok) throw new Error((data && data.error) || "Respuesta inválida del servidor");
+  return data;
+}
+
+async function submitSurvey() {
+  if (!validateStep(7)) return;
+
+  const btn = document.getElementById("btnSubmit");
+  btn.disabled = true;
+  btn.textContent = "⏳ Guardando...";
+
+  const rec = buildPayloadFromForm();
+  const all = getRecords();
+  all.unshift(rec);
+  saveRecords(all);
+
+  const cfg = getConfig();
+  if (cfg.scriptUrl && navigator.onLine) {
+    try {
+      await postToGoogleSheets(rec);
+      rec.synced = true;
+      rec.syncedAt = new Date().toISOString();
+      saveRecords(all);
+      showToast("✅ Encuesta y mediciones enviadas a Google Sheets correctamente.");
+    } catch (e) {
+      showToast("⚠️ Guardada en el dispositivo (pendiente de sincronizar con Google Sheets).");
+    }
+  } else if (!cfg.scriptUrl) {
+    showToast("✅ Encuesta guardada localmente. Configura la URL de Google Sheets en ⚙️ para sincronizar.");
+  } else {
+    showToast("💾 Sin señal: encuesta guardada en el dispositivo. Sincroniza al recuperar internet.");
+  }
+
+  // Reset form for next locality
+  resetForm();
+  btn.disabled = false;
+  btn.textContent = "✅ Guardar y Enviar Encuesta";
+  switchView("data");
+}
+
+function resetForm() {
+  document.getElementById("catastroForm").reset();
+  document.querySelectorAll(".opt-card.selected").forEach(c => c.classList.remove("selected"));
+  currentTests = [];
+  renderCurrentTests();
+  document.getElementById("gpsInfo").textContent = "";
+  document.getElementById("mDown").textContent = "--";
+  document.getElementById("mUp").textContent = "--";
+  document.getElementById("mPing").textContent = "--";
+  document.getElementById("speedStatus").textContent = "Seleccione el tipo de conexión y presione Iniciar Test";
+  document.getElementById("engineBadge").textContent = "Listo para medir";
+  setGauge(0, "#38BDF8");
+  toggleHorarioElec();
+  togglePostesDetalle();
+  currentStep = 1;
+  renderStep();
+}
+
+async function syncAllPending() {
+  const cfg = getConfig();
+  if (!cfg.scriptUrl) {
+    openConfigModal();
+    return warn("Primero ingresa la URL del Web App de Google Apps Script.");
+  }
+  if (!navigator.onLine) {
+    return warn("Sin conexión a internet en este momento.");
+  }
+
+  const all = getRecords();
+  const pending = all.filter(r => !r.synced);
+  if (!pending.length) {
+    return showToast("✅ Todos los registros ya están sincronizados.");
+  }
+
+  let okCount = 0;
+  let errCount = 0;
+  for (const rec of pending) {
+    try {
+      await postToGoogleSheets(rec);
+      rec.synced = true;
+      rec.syncedAt = new Date().toISOString();
+      okCount++;
+    } catch (e) {
+      errCount++;
+    }
+  }
+  saveRecords(all);
+  if (errCount === 0) {
+    showToast(`✅ ${okCount} registro(s) sincronizados con Google Sheets.`);
+  } else {
+    showToast(`⚠️ Sincronizados: ${okCount}. Con error: ${errCount}. Verifica la URL en ⚙️.`);
+  }
+}
+
+// ============================================================================
+// TABLA DE REGISTROS Y EXPORTACIÓN
+// ============================================================================
+function renderRecordsTable() {
+  const all = getRecords();
+  const pend = all.filter(r => !r.synced).length;
+  const crit = all.filter(r => r.diagnostico && r.diagnostico.prioridad === "Alta (Crítica)").length;
+  const speeds = all.map(r => Number(r.descarga)).filter(n => !isNaN(n) && n > 0);
+  const avg = speeds.length ? (speeds.reduce((a, b) => a + b, 0) / speeds.length).toFixed(1) : "--";
+
+  document.getElementById("kpiTotal").textContent = all.length;
+  document.getElementById("kpiPending").textContent = pend;
+  document.getElementById("kpiCrit").textContent = crit;
+  document.getElementById("kpiAvgMbps").textContent = avg;
+
+  const badge = document.getElementById("badgeTotal");
+  badge.textContent = all.length;
+  badge.classList.toggle("pending", pend > 0);
+
+  const tbody = document.getElementById("recordsTbody");
+  if (!all.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">Aún no hay registros en este dispositivo.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = all.map((r, idx) => {
+    const f = new Date(r.fecha).toLocaleDateString("es-CL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const sp = r.descarga !== "" ? `${r.descarga} / ${r.subida || 0} / ${r.ping || 0}ms` : "Sin test";
+    const pr = (r.diagnostico && r.diagnostico.prioridad) || "Media";
+    const prCls = pr.startsWith("Alta") ? "high" : (pr === "Media" ? "med" : "low");
+    const syncTag = r.synced
+      ? '<span class="tag sync">Enviado ✓</span>'
+      : '<span class="tag pend">Pendiente ⏳</span>';
+
+    return `
+      <tr>
+        <td style="white-space:nowrap;">${escapeHtml(f)}</td>
+        <td>${escapeHtml(r.comuna)}</td>
+        <td><strong>${escapeHtml(r.localidad)}</strong></td>
+        <td style="white-space:nowrap;">${escapeHtml(sp)}</td>
+        <td>${escapeHtml((r.diagnostico && r.diagnostico.tech) || "—")}</td>
+        <td><span class="tag ${prCls}">${escapeHtml(pr)}</span></td>
+        <td>${syncTag}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteRecord(${idx})">🗑</button></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function updatePendingBanner() {
+  const pend = getRecords().filter(r => !r.synced).length;
+  const banner = document.getElementById("pendingBanner");
+  if (pend > 0) {
+    banner.classList.remove("hidden");
+    document.getElementById("pendingText").textContent = `${pend} localidad(es) esperando conexión o configuración de Google Sheets.`;
+  } else {
+    banner.classList.add("hidden");
+  }
+}
+
+function deleteRecord(idx) {
+  if (!confirm("¿Eliminar este registro del respaldo local del dispositivo?")) return;
+  const all = getRecords();
+  all.splice(idx, 1);
+  saveRecords(all);
+}
+
+function exportCSV() {
+  const all = getRecords();
+  if (!all.length) return warn("No hay registros para exportar.");
+  const cols = [
+    "id","fecha","comuna","localidad","coordenadas","contactoNombre","contactoFono",
+    "viviendas","distribucion","flotante","recintos","opEntel","opMovistar","opClaro","opWom",
+    "internetActual","wifiPublico","problema","redPrueba","descarga","subida","ping",
+    "electricidad","postes","estadoPostes","materialPostes","torres","terrenoMunicipal",
+    "entorno","acceso","observaciones","synced"
+  ];
+  const lines = [cols.join(";")];
+  all.forEach(r => {
+    lines.push(cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(";"));
+  });
+  downloadBlob("\uFEFF" + lines.join("\n"), "Catastro_Magallanes_Backup.csv", "text/csv;charset=utf-8");
+}
+
+function exportJSON() {
+  const all = getRecords();
+  if (!all.length) return warn("No hay registros para exportar.");
+  downloadBlob(JSON.stringify(all, null, 2), "Catastro_Magallanes_Backup.json", "application/json");
+}
+
+function downloadBlob(content, name, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ============================================================================
+// MODAL DE CONFIGURACIÓN
+// ============================================================================
+function openConfigModal() {
+  const cfg = getConfig();
+  document.getElementById("cfgScriptUrl").value = cfg.scriptUrl;
+  document.getElementById("testConnResult").classList.add("hidden");
+  document.getElementById("configModal").classList.add("open");
+}
+
+function closeConfigModal() {
+  document.getElementById("configModal").classList.remove("open");
+}
+
+function saveConfig() {
+  const cfg = {
+    scriptUrl: val("cfgScriptUrl")
+  };
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+  updateDbStatus();
+  closeConfigModal();
+  showToast("✅ Configuración guardada.");
+}
+
+async function testConnection() {
+  const url = val("cfgScriptUrl");
+  const box = document.getElementById("testConnResult");
+  if (!url) {
+    box.className = "banner error";
+    box.textContent = "Ingresa primero la URL del Web App (/exec).";
+    return;
+  }
+  box.className = "banner info";
+  box.textContent = "⏳ Probando comunicación con Google Sheets...";
+  try {
+    const r = await fetch(url, { method: "GET" });
+    const j = await r.json();
+    if (j && j.ok) {
+      box.className = "banner success";
+      box.textContent = `✅ Conexión exitosa con "${j.spreadsheet || "Google Sheets"}". Encuestas registradas: ${j.totalEncuestas ?? 0}, Tests de velocidad: ${j.totalMediciones ?? 0}.`;
+    } else {
+      throw new Error("El endpoint respondió pero sin confirmación válida.");
+    }
+  } catch (e) {
+    box.className = "banner error";
+    box.textContent = "❌ No se pudo conectar. Verifica que el script esté implementado como Aplicación Web con acceso 'Cualquier persona'.";
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => t.classList.remove("show"), 4200);
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+</script>
+</body>
+</html>
