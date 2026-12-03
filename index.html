@@ -431,7 +431,6 @@
       gap: 10px;
       margin-bottom: 16px;
     }
-    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
     .kpi-card {
       background: var(--card);
       border-radius: var(--radius);
@@ -527,7 +526,6 @@
     <div class="header-actions">
       <span id="netStatusPill" class="pill"><span class="dot online"></span> En línea</span>
       <span id="dbStatusPill" class="pill"><span class="dot warn"></span> Solo local</span>
-      <button class="btn-icon" onclick="openConfigModal()">⚙️ Conexión BD</button>
     </div>
   </div>
 </header>
@@ -964,7 +962,7 @@
         </div>
 
         <div class="summary-preview" id="livePreview">
-          <strong>Vista previa del diagnóstico preliminar:</strong> Complete las preguntas anteriores para ver el cálculo automático.
+          <strong>Resumen previo al envío:</strong> Complete los datos anteriores y presione "Guardar y Enviar Encuesta".
         </div>
       </div>
 
@@ -994,14 +992,6 @@
         <div class="kpi-lbl">Pendientes de Envío</div>
         <div class="kpi-val" id="kpiPending">0</div>
       </div>
-      <div class="kpi-card crit">
-        <div class="kpi-lbl">Prioridad Alta (Crítica)</div>
-        <div class="kpi-val" id="kpiCrit">0</div>
-      </div>
-      <div class="kpi-card ok">
-        <div class="kpi-lbl">Descarga Promedio (Mbps)</div>
-        <div class="kpi-val" id="kpiAvgMbps">--</div>
-      </div>
     </div>
 
     <div class="card">
@@ -1012,8 +1002,6 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-primary btn-sm" onclick="syncAllPending()">🔄 Sincronizar Pendientes</button>
-          <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 Exportar CSV (Excel)</button>
-          <button class="btn btn-outline btn-sm" onclick="exportJSON()">📦 Exportar JSON</button>
         </div>
       </div>
 
@@ -1025,46 +1013,17 @@
               <th>Comuna</th>
               <th>Localidad</th>
               <th>Speedtest (D/U/Ping)</th>
-              <th>Tecnología Sugerida</th>
-              <th>Prioridad</th>
-              <th>Estado BD</th>
-              <th>Acciones</th>
+              <th>Estado de Envío</th>
             </tr>
           </thead>
           <tbody id="recordsTbody">
-            <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">Aún no hay registros en este dispositivo.</td></tr>
+            <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">Aún no hay registros en este dispositivo.</td></tr>
           </tbody>
         </table>
       </div>
     </div>
   </section>
 </main>
-
-<!-- ======================================================================== -->
-<!-- CONFIGURATION MODAL (GOOGLE SHEETS WEB APP URL)                          -->
-<!-- ======================================================================== -->
-<div class="modal-backdrop" id="configModal">
-  <div class="modal">
-    <h3>⚙️ Conexión a Base de Datos (Google Sheets)</h3>
-    <p>Pega aquí la <strong>URL de la Aplicación Web</strong> obtenida al implementar el script <code>Receptor_Web_Magallanes.js</code> en tu planilla <code>BD_Catastro_Conectividad_Magallanes</code>.</p>
-
-    <div class="field">
-      <label class="q-label" for="cfgScriptUrl">URL del Web App de Google Apps Script</label>
-      <input type="url" id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
-      <span class="help">Consejo profesional: antes de subir este archivo a Netlify o Cloudflare Pages, también puedes pegar esta misma URL fija en la constante <code>DEFAULT_APPS_SCRIPT_URL</code> dentro del código HTML para que los municipios no tengan que configurarla.</span>
-    </div>
-
-    <div id="testConnResult" class="banner info hidden"></div>
-
-    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:16px;">
-      <button class="btn btn-outline btn-sm" onclick="testConnection()">🔌 Probar Conexión</button>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-outline btn-sm" onclick="closeConfigModal()">Cerrar</button>
-        <button class="btn btn-primary btn-sm" onclick="saveConfig()">Guardar Configuración</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 <div id="toast" class="toast"></div>
 
@@ -1080,7 +1039,6 @@ const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyeZ5G6
 // ESTADO GLOBAL DE LA APLICACIÓN
 // ============================================================================
 const STORAGE_KEY = "catastro_magallanes_v2_records";
-const CONFIG_KEY  = "catastro_magallanes_v2_config";
 
 const STEP_NAMES = [
   "Identificación",
@@ -1124,10 +1082,8 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function getConfig() {
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}"); } catch (e) {}
   return {
-    scriptUrl: (saved.scriptUrl || DEFAULT_APPS_SCRIPT_URL || "").trim()
+    scriptUrl: (DEFAULT_APPS_SCRIPT_URL || "").trim()
   };
 }
 
@@ -1714,43 +1670,8 @@ function removeTest(idx) {
 }
 
 // ============================================================================
-// CÁLCULO DE DIAGNÓSTICO PRELIMINAR (IDÉNTICO A GOOGLE SHEETS)
+// CONSTRUCCIÓN DEL REGISTRO PARA ENVÍO
 // ============================================================================
-function calcularDiagnostico(rec) {
-  const ent = rec.entorno || "";
-  const acc = rec.acceso || "";
-  const dist = rec.distribucion || "";
-  const elec = rec.electricidad || "";
-  const post = rec.postes || "";
-  const ops = [rec.opEntel, rec.opMovistar, rec.opClaro, rec.opWom];
-  const buenas = ops.filter(x => x === "Buena señal (voz y datos)").length;
-  const debiles = ops.filter(x => x === "Solo voz / señal muy débil").length;
-  const mbps = rec.descarga !== "" && rec.descarga !== null ? Number(rec.descarga) : null;
-
-  let tech = "Híbrida (WISP / FWA / FTTH parcial)";
-  if (ent.includes("Zona costera") || acc.includes("barcaza")) {
-    if (dist.includes("Agrupadas") && elec.includes("24 horas") && post.includes("casi toda")) {
-      tech = "FTTH + Backhaul Satelital/Microondas";
-    } else {
-      tech = "Satelital + Wi-Fi / Celular Local";
-    }
-  } else if (dist.includes("Agrupadas") && elec.includes("24 horas") && (post.includes("casi toda") || post.includes("calle principal"))) {
-    tech = "FTTH (Fibra Óptica)";
-  } else if (dist.includes("Muy dispersas")) {
-    tech = "FWA 4G/5G o WISP";
-  }
-
-  let prioridad = "Baja";
-  if ((buenas === 0 && debiles === 0) || (mbps !== null && !isNaN(mbps) && mbps < 5)) {
-    prioridad = "Alta (Crítica)";
-  } else if (buenas === 0 || (mbps !== null && !isNaN(mbps) && mbps < 25)) {
-    prioridad = "Media";
-  }
-
-  const alertaElec = elec.includes("24 horas") ? "OK (Red 24/7)" : "Requiere respaldo solar/baterías";
-  return { tech, prioridad, alertaElec, buenas };
-}
-
 function buildPayloadFromForm() {
   const recintos = getCheckVals("recintos");
   if (val("recintosOtro")) recintos.push(val("recintosOtro"));
@@ -1818,19 +1739,17 @@ function buildPayloadFromForm() {
     userAgent: navigator.userAgent.slice(0, 120),
     synced: false
   };
-  rec.diagnostico = calcularDiagnostico(rec);
   return rec;
 }
 
 function updateLivePreview() {
   if (currentStep !== 7) return;
   const rec = buildPayloadFromForm();
-  const d = rec.diagnostico;
   document.getElementById("livePreview").innerHTML = `
-    <strong>Vista previa del diagnóstico para ${escapeHtml(rec.localidad || "esta localidad")} (${escapeHtml(rec.comuna || "—")}):</strong><br/>
-    • <strong>Tecnología preliminar sugerida:</strong> ${escapeHtml(d.tech)}<br/>
-    • <strong>Prioridad / Brecha:</strong> ${escapeHtml(d.prioridad)} · <strong>Energía:</strong> ${escapeHtml(d.alertaElec)}<br/>
-    • <strong>Mediciones de velocidad adjuntas:</strong> ${rec.mediciones.length} prueba(s)
+    <strong>Resumen previo al envío:</strong><br/>
+    • <strong>Localidad:</strong> ${escapeHtml(rec.localidad || "—")} (${escapeHtml(rec.comuna || "—")})<br/>
+    • <strong>Mediciones de velocidad adjuntas:</strong> ${rec.mediciones.length} prueba(s)<br/>
+    • Verifique que los datos ingresados sean correctos y presione <strong>Guardar y Enviar Encuesta</strong>.
   `;
 }
 
@@ -1878,7 +1797,7 @@ async function submitSurvey() {
       showToast("⚠️ Guardada en el dispositivo (pendiente de sincronizar con Google Sheets).");
     }
   } else if (!cfg.scriptUrl) {
-    showToast("✅ Encuesta guardada localmente. Configura la URL de Google Sheets en ⚙️ para sincronizar.");
+    showToast("✅ Encuesta guardada localmente en el dispositivo.");
   } else {
     showToast("💾 Sin señal: encuesta guardada en el dispositivo. Sincroniza al recuperar internet.");
   }
@@ -1911,8 +1830,7 @@ function resetForm() {
 async function syncAllPending() {
   const cfg = getConfig();
   if (!cfg.scriptUrl) {
-    openConfigModal();
-    return warn("Primero ingresa la URL del Web App de Google Apps Script.");
+    return warn("Servicio de sincronización no disponible en este momento.");
   }
   if (!navigator.onLine) {
     return warn("Sin conexión a internet en este momento.");
@@ -1940,24 +1858,19 @@ async function syncAllPending() {
   if (errCount === 0) {
     showToast(`✅ ${okCount} registro(s) sincronizados con Google Sheets.`);
   } else {
-    showToast(`⚠️ Sincronizados: ${okCount}. Con error: ${errCount}. Verifica la URL en ⚙️.`);
+    showToast(`⚠️ Sincronizados: ${okCount}. Con error: ${errCount}. Intente nuevamente más tarde.`);
   }
 }
 
 // ============================================================================
-// TABLA DE REGISTROS Y EXPORTACIÓN
+// TABLA DE REGISTROS
 // ============================================================================
 function renderRecordsTable() {
   const all = getRecords();
   const pend = all.filter(r => !r.synced).length;
-  const crit = all.filter(r => r.diagnostico && r.diagnostico.prioridad === "Alta (Crítica)").length;
-  const speeds = all.map(r => Number(r.descarga)).filter(n => !isNaN(n) && n > 0);
-  const avg = speeds.length ? (speeds.reduce((a, b) => a + b, 0) / speeds.length).toFixed(1) : "--";
 
   document.getElementById("kpiTotal").textContent = all.length;
   document.getElementById("kpiPending").textContent = pend;
-  document.getElementById("kpiCrit").textContent = crit;
-  document.getElementById("kpiAvgMbps").textContent = avg;
 
   const badge = document.getElementById("badgeTotal");
   badge.textContent = all.length;
@@ -1965,15 +1878,13 @@ function renderRecordsTable() {
 
   const tbody = document.getElementById("recordsTbody");
   if (!all.length) {
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">Aún no hay registros en este dispositivo.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">Aún no hay registros en este dispositivo.</td></tr>';
     return;
   }
 
-  tbody.innerHTML = all.map((r, idx) => {
+  tbody.innerHTML = all.map((r) => {
     const f = new Date(r.fecha).toLocaleDateString("es-CL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
     const sp = r.descarga !== "" ? `${r.descarga} / ${r.subida || 0} / ${r.ping || 0}ms` : "Sin test";
-    const pr = (r.diagnostico && r.diagnostico.prioridad) || "Media";
-    const prCls = pr.startsWith("Alta") ? "high" : (pr === "Media" ? "med" : "low");
     const syncTag = r.synced
       ? '<span class="tag sync">Enviado ✓</span>'
       : '<span class="tag pend">Pendiente ⏳</span>';
@@ -1984,10 +1895,7 @@ function renderRecordsTable() {
         <td>${escapeHtml(r.comuna)}</td>
         <td><strong>${escapeHtml(r.localidad)}</strong></td>
         <td style="white-space:nowrap;">${escapeHtml(sp)}</td>
-        <td>${escapeHtml((r.diagnostico && r.diagnostico.tech) || "—")}</td>
-        <td><span class="tag ${prCls}">${escapeHtml(pr)}</span></td>
         <td>${syncTag}</td>
-        <td><button class="btn btn-danger btn-sm" onclick="deleteRecord(${idx})">🗑</button></td>
       </tr>
     `;
   }).join("");
@@ -1998,97 +1906,9 @@ function updatePendingBanner() {
   const banner = document.getElementById("pendingBanner");
   if (pend > 0) {
     banner.classList.remove("hidden");
-    document.getElementById("pendingText").textContent = `${pend} localidad(es) esperando conexión o configuración de Google Sheets.`;
+    document.getElementById("pendingText").textContent = `${pend} localidad(es) esperando conexión para enviarse a Google Sheets.`;
   } else {
     banner.classList.add("hidden");
-  }
-}
-
-function deleteRecord(idx) {
-  if (!confirm("¿Eliminar este registro del respaldo local del dispositivo?")) return;
-  const all = getRecords();
-  all.splice(idx, 1);
-  saveRecords(all);
-}
-
-function exportCSV() {
-  const all = getRecords();
-  if (!all.length) return warn("No hay registros para exportar.");
-  const cols = [
-    "id","fecha","comuna","localidad","coordenadas","contactoNombre","contactoFono",
-    "viviendas","distribucion","flotante","recintos","opEntel","opMovistar","opClaro","opWom",
-    "internetActual","wifiPublico","problema","redPrueba","descarga","subida","ping",
-    "electricidad","postes","estadoPostes","materialPostes","torres","terrenoMunicipal",
-    "entorno","acceso","observaciones","synced"
-  ];
-  const lines = [cols.join(";")];
-  all.forEach(r => {
-    lines.push(cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(";"));
-  });
-  downloadBlob("\uFEFF" + lines.join("\n"), "Catastro_Magallanes_Backup.csv", "text/csv;charset=utf-8");
-}
-
-function exportJSON() {
-  const all = getRecords();
-  if (!all.length) return warn("No hay registros para exportar.");
-  downloadBlob(JSON.stringify(all, null, 2), "Catastro_Magallanes_Backup.json", "application/json");
-}
-
-function downloadBlob(content, name, mime) {
-  const blob = new Blob([content], { type: mime });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
-// ============================================================================
-// MODAL DE CONFIGURACIÓN
-// ============================================================================
-function openConfigModal() {
-  const cfg = getConfig();
-  document.getElementById("cfgScriptUrl").value = cfg.scriptUrl;
-  document.getElementById("testConnResult").classList.add("hidden");
-  document.getElementById("configModal").classList.add("open");
-}
-
-function closeConfigModal() {
-  document.getElementById("configModal").classList.remove("open");
-}
-
-function saveConfig() {
-  const cfg = {
-    scriptUrl: val("cfgScriptUrl")
-  };
-  localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
-  updateDbStatus();
-  closeConfigModal();
-  showToast("✅ Configuración guardada.");
-}
-
-async function testConnection() {
-  const url = val("cfgScriptUrl");
-  const box = document.getElementById("testConnResult");
-  if (!url) {
-    box.className = "banner error";
-    box.textContent = "Ingresa primero la URL del Web App (/exec).";
-    return;
-  }
-  box.className = "banner info";
-  box.textContent = "⏳ Probando comunicación con Google Sheets...";
-  try {
-    const r = await fetch(url, { method: "GET" });
-    const j = await r.json();
-    if (j && j.ok) {
-      box.className = "banner success";
-      box.textContent = `✅ Conexión exitosa con "${j.spreadsheet || "Google Sheets"}". Encuestas registradas: ${j.totalEncuestas ?? 0}, Tests de velocidad: ${j.totalMediciones ?? 0}.`;
-    } else {
-      throw new Error("El endpoint respondió pero sin confirmación válida.");
-    }
-  } catch (e) {
-    box.className = "banner error";
-    box.textContent = "❌ No se pudo conectar. Verifica que el script esté implementado como Aplicación Web con acceso 'Cualquier persona'.";
   }
 }
 
